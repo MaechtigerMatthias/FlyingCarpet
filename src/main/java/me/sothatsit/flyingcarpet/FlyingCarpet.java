@@ -6,6 +6,7 @@ import me.sothatsit.flyingcarpet.message.ConfigWrapper;
 import me.sothatsit.flyingcarpet.message.Messages;
 
 import me.sothatsit.flyingcarpet.model.BlockOffset;
+import me.sothatsit.flyingcarpet.model.Region;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
@@ -22,6 +23,7 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.hanging.HangingBreakEvent;
+import org.bukkit.event.hanging.HangingPlaceEvent;
 import org.bukkit.event.player.PlayerKickEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
@@ -185,6 +187,22 @@ public class FlyingCarpet extends JavaPlugin implements Listener {
             
             e.setCancelled(true);
             return;
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onHangingPlace(HangingPlaceEvent e) {
+        if (!HangingProtection.protects(e.getEntity())) {
+            return;
+        }
+
+        Block support = e.getBlock();
+        Region region = HangingProtection.protectedRegion(e.getEntity());
+        for (UPlayer up : players) {
+            if (up.isCarpetBlock(support) || up.hasCarpetBlockIn(support.getWorld(), region)) {
+                e.setCancelled(true);
+                return;
+            }
         }
     }
     

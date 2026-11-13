@@ -6,6 +6,8 @@ import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.configuration.ConfigurationSection;
 
+import java.util.Objects;
+
 public class BlockOffset {
     
     public final int x;
@@ -20,6 +22,10 @@ public class BlockOffset {
 
     public Block getBlock(World world) {
         return world.getBlockAt(x, y, z);
+    }
+
+    public BlockOffset add(BlockOffset offset) {
+        return new BlockOffset(x + offset.x, y + offset.y, z + offset.z);
     }
 
     public boolean equals(Object obj) {
@@ -107,14 +113,13 @@ public class BlockOffset {
     }
 
     public static boolean locEqual(Location loc1, Location loc2) {
-        return loc1.getBlockX() == loc2.getBlockX()
-                && loc1.getBlockY() == loc2.getBlockY()
-                && loc1.getBlockZ() == loc2.getBlockZ();
+        return locColumnEqual(loc1, loc2) && loc1.getBlockY() == loc2.getBlockY();
     }
 
     public static boolean locColumnEqual(Location loc1, Location loc2) {
         return loc1.getBlockX() == loc2.getBlockX()
-                && loc1.getBlockZ() == loc2.getBlockZ();
+                && loc1.getBlockZ() == loc2.getBlockZ()
+                && Objects.equals(loc1.getWorld(), loc2.getWorld());
     }
 
 }

@@ -89,11 +89,25 @@ public class UPlayer {
     }
 
     public boolean isCarpetBlock(Location location) {
-        return isCarpetBlock(BlockOffset.fromLocation(location));
+        return isCarpetBlock(location.getWorld(), BlockOffset.fromLocation(location));
     }
 
     public boolean isCarpetBlock(Block block) {
-        return isCarpetBlock(BlockOffset.fromBlock(block));
+        return isCarpetBlock(block.getWorld(), BlockOffset.fromBlock(block));
+    }
+
+    private boolean isCarpetBlock(World world, BlockOffset location) {
+        BlockState original = blocks.get(location);
+        return original != null && original.getWorld().equals(world);
+    }
+
+    boolean hasCarpetBlockIn(World world, Region region) {
+        for (Map.Entry<BlockOffset, BlockState> entry : blocks.entrySet()) {
+            if (entry.getValue().getWorld().equals(world) && region.inBounds(entry.getKey())) {
+                return true;
+            }
+        }
+        return false;
     }
     
     public boolean isCarpetBlock(BlockOffset location) {
@@ -118,6 +132,9 @@ public class UPlayer {
             return;
         }
 
+        if (!Objects.equals(this.loc.getWorld(), loc.getWorld())) {
+            removeCarpet();
+        }
         this.loc = loc;
 
         createCarpet();
@@ -183,6 +200,9 @@ public class UPlayer {
     }
 
     public void createCarpet() {
+        if (!enabled) {
+            return;
+        }
         if(!FlyingCarpet.getInstance().isCarpetAllowed(player.getLocation())) {
             setEnabled(false);
             Messages.get("message.region-remove").send(player);
@@ -213,6 +233,14 @@ public class UPlayer {
 
                     modelBlocks.put(location, data);
                 }
+            }
+        }
+
+        if (!modelBlocks.isEmpty()) {
+            BlockOffset min = BlockOffset.fromLocation(loc).add(region.min);
+            BlockOffset max = BlockOffset.fromLocation(loc).add(region.max);
+            for (Region protectedRegion : HangingProtection.nearbyRegions(world, min, max)) {
+                modelBlocks.keySet().removeIf(protectedRegion::inBounds);
             }
         }
 
